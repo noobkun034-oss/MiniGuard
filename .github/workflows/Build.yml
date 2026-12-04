@@ -26,15 +26,20 @@ jobs:
         shell: pwsh
         run: choco install nsis -y --no-progress
 
-      - name: Build installer
+      - name: Build installers
         shell: pwsh
         run: |
-          & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" /DDIST=dist installer.nsi
+          $mk = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          New-Item -ItemType Directory -Force release | Out-Null
+          & $mk /DDIST=dist /DARCH_X64 /DOUTFILE=release\MiniGuard_Setup_x64.exe installer.nsi
+          if ($LASTEXITCODE -ne 0) { throw "x64 setup failed" }
+          & $mk /DDIST=dist /DARCH_X86 /DOUTFILE=release\MiniGuard_Setup_x86.exe installer.nsi
+          if ($LASTEXITCODE -ne 0) { throw "x86 setup failed" }
+          & $mk /DDIST=dist /DOUTFILE=release\MiniGuard_Setup.exe installer.nsi
+          if ($LASTEXITCODE -ne 0) { throw "auto setup failed" }
+          Get-ChildItem release
 
       - uses: actions/upload-artifact@v4
         with:
           name: MiniGuard
-          path: |
-            MiniGuard_Setup.exe
-            dist/MiniGuard_x86.exe
-            dist/MiniGuard_x64.exe
+          path: release/*.exe
