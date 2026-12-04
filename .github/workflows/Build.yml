@@ -1,0 +1,40 @@
+name: Build MiniGuard
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build x86 + x64 (build.bat)
+        shell: cmd
+        run: build.bat < nul
+
+      - name: Check dist
+        shell: pwsh
+        run: |
+          Get-ChildItem dist
+          if (-not (Test-Path dist/MiniGuard_x86.exe)) { throw "x86 exe missing" }
+          if (-not (Test-Path dist/MiniGuard_x64.exe)) { throw "x64 exe missing" }
+
+      - name: Install NSIS
+        shell: pwsh
+        run: choco install nsis -y --no-progress
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" /DDIST=dist installer.nsi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MiniGuard
+          path: |
+            MiniGuard_Setup.exe
+            dist/MiniGuard_x86.exe
+            dist/MiniGuard_x64.exe
