@@ -1,0 +1,3 @@
+# URL of hash lists (SHA-256 per line, plain text or zip), one per line
+# abuse.ch MalwareBazaar recent samples (may require an abuse.ch key in the future)
+https://bazaar.abuse.ch/export/txt/sha256/recent/

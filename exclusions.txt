@@ -1,0 +1,1 @@
+# Paths to skip (one per line; a folder excludes everything below it). Environment variables like %USERPROFILE% are allowed.
